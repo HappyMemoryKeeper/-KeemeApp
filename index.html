@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>KeeMe Memory Keeper</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon.png">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* --- styles/main.css --- */
+    :root {
+      --color-primary: #4A7C59;
+      --color-primary-dark: #355E3F;
+      --color-secondary: #D4AF37;
+      --color-bg: #FAF9F6;
+      --color-surface: #FFFFFF;
+      --color-text: #2C3E50;
+      --color-text-light: #596E79;
+      --color-danger: #E74C3C;
+
+      --spacing-sm: 8px;
+      --spacing-md: 16px;
+      --spacing-lg: 24px;
+
+      --border-radius-md: 12px;
+
+      --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.1);
+
+      --font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.5;
+      font-size: 16px;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      margin-bottom: var(--spacing-md);
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--color-primary);
+      margin-bottom: var(--spacing-sm);
+    }
+
+    h3 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--color-text);
+      margin-bottom: var(--spacing-sm);
+    }
+
+    p {
+      font-size: 1.1rem;
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .app-container {
+      max-width: 600px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .main-content {
+      flex: 1;
+      padding: var(--spacing-md);
+      padding-bottom: 80px;
+      overflow-y: auto;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--spacing-md) var(--spacing-lg);
+      border: none;
+      border-radius: var(--border-radius-md);
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn:active {
+      opacity: 0.8;
+    }
+
+    .btn-primary {
+      background-color: var(--color-primary);
+      color: white;
+      width: 100%;
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn-secondary {
+      background-color: white;
+      color: var(--color-primary);
+      border: 2px solid var(--color-primary);
+      width: 100%;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.9rem;
+    }
+
+    .input-group {
+      margin-bottom: var(--spacing-lg);
+    }
+
+    .label {
+      display: block;
+      margin-bottom: var(--spacing-sm);
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+
+    .input {
+      width: 100%;
+      padding: var(--spacing-md);
+      border: 2px solid #ddd;
+      border-radius: var(--border-radius-md);
+      font-size: 1.2rem;
+      background-color: white;
+    }
+
+    .input:focus {
+      border-color: var(--color-primary);
+      outline: none;
+    }
+
+    .card {
+      background: var(--color-surface);
+      border-radius: var(--border-radius-md);
+      padding: var(--spacing-md);
+      margin-bottom: var(--spacing-md);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 70px;
+      background: white;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+      z-index: 1000;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: var(--color-text-light);
+      font-size: 0.9rem;
+      padding: var(--spacing-sm);
+      flex: 1;
+    }
+
+    .nav-item.active {
+      color: var(--color-primary);
+      font-weight: 600;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .text-center {
+      text-align: center;
+    }
+
+    .weather-widget {
+      background: linear-gradient(135deg, #a8e6cf 0%, #dcedc1 100%);
+      color: #2c3e50;
+    }
+
+    /* Config Button */
+    .lang-toggle {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 1001;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 20px;
+      padding: 5px;
+      border: 1px solid #ddd;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app" class="app-container">
+    <div class="lang-toggle">
+      <button id="btn-lang-ko" class="btn btn-sm" style="background:none;">🇰🇷</button>
+      <button id="btn-lang-en" class="btn btn-sm" style="background:none; opacity: 0.5;">🇺🇸</button>
+    </div>
+
+    <main id="main-content" class="main-content"></main>
+
+    <nav id="bottom-nav" class="bottom-nav hidden">
+      <a href="#home" class="nav-item" data-page="home"><i data-lucide="home"></i><span
+          data-i18n="nav_home">홈</span></a>
+      <a href="#schedule" class="nav-item" data-page="schedule"><i data-lucide="calendar"></i><span
+          data-i18n="nav_schedule">스케줄</span></a>
+      <a href="#shopping" class="nav-item" data-page="shopping"><i data-lucide="shopping-cart"></i><span
+          data-i18n="nav_shopping">장보기</span></a>
+      <a href="#bucketlist" class="nav-item" data-page="bucketlist"><i data-lucide="heart"></i><span
+          data-i18n="nav_bucket">버킷</span></a>
+    </nav>
+  </div>
+
+  <script>
+    /* --- I18n System --- */
+    const translations = {
+      ko: {
+        app_title: '키미<br>Memory Keeper',
+        app_subtitle: '소중한 기억을 지켜드려요',
+        welcome: '환영합니다! 👋',
+        welcome_msg: '시작하기 전에 몇 가지 정보가 필요해요.',
+        label_nick: '닉네임 (별명)',
+        ph_nick: '예: 닉네임, 별명',
+        label_zip: '사시는 곳 우편번호 (Zipcode)',
+        ph_zip: '예: 90210',
+        label_birth: '태어난 계절 (생일달)',
+        label_unit: '온도 단위',
+        unit_c: '섭씨 (℃)',
+        unit_f: '화씨 (℉)',
+        btn_start: '시작하기',
+        usage_msg: '사용법이 궁금하신가요?',
+        btn_demo: '🎬 홍길동님의 첫 사용 함께 보기 (자동실행)',
+        nav_home: '홈',
+        nav_schedule: '스케줄',
+        nav_shopping: '장보기',
+        nav_bucket: '버킷리스트',
+        hello: '안녕하세요',
+        weather_loading: '날씨 정보를 불러오는 중...',
+        title_todo: '✅ 오늘 꼭 해야 할 일',
+        title_schedule: '📅 오늘의 일정',
+        no_schedule_today: '오늘 예정된 일정이 없어요.',
+        btn_view_schedule: '일정 전체 보기 / 추가하기',
+        btn_reset: '앱 초기화 (처음으로 돌아가기)',
+        reset_confirm: '⚠️ 모든 기록이 삭제됩니다.\n앱을 처음 상태로 되돌리시겠습니까?',
+        storage_warn: '⚠️ 주의: 이 상태에서는 정보가 저장되지 않습니다.\n시크릿 모드이거나 저장 공간이 부족할 수 있습니다.',
+
+        // Schedule
+        sch_title: '일정 관리 🗓️',
+        btn_add_sch: '새 일정 추가하기',
+        sch_form_title_new: '새 일정 적기',
+        sch_form_title_edit: '일정 수정하기',
+        label_date: '날짜',
+        label_time: '시간',
+        label_place: '장소',
+        ph_place: '예: 서울대학병원',
+        label_memo: '메모 (챙길 것)',
+        ph_memo: '예: 보험증, 물병',
+        btn_cancel: '취소',
+        btn_save: '저장',
+        no_sch_list: '등록된 일정이 없어요.',
+        edit_touch: '수정하려면 터치',
+        btn_cal_export: '내 폰 달력에 저장 (알람)',
+
+        // Shopping
+        shop_title: '장보기 메모 🛒',
+        cat_market: '시장/마트',
+        cat_dept: '백화점',
+        cat_cust1: '단골가게1',
+        cat_cust2: '단골가게2',
+        label_item: '살 물건',
+        ph_item: '예: 우유, 두부',
+        label_price: '가격 / 메모',
+        ph_price: '예: 2개, 3000원',
+        btn_add: '추가',
+        shop_empty: '리스트가 비어있어요.',
+        cat_rename: '가게 이름 바꾸기:',
+
+        // Bucket
+        bucket_title: '버킷리스트 ✨',
+        bucket_desc: '가고 싶은 곳, 먹고 싶은 것들을 적어보세요.',
+        ph_bucket: '나의 소원 적기',
+
+        // Weather
+        w_clear: '맑음', w_cloud: '구름 조금', w_fog: '안개', w_drizzle: '이슬비', w_rain: '비', w_snow: '눈', w_shower: '소나기', w_thunder: '천둥번개'
+      },
+      en: {
+        app_title: 'KeeMe<br>Memory Keeper',
+        app_subtitle: 'Keeping your precious memories',
+        welcome: 'Welcome! 👋',
+        welcome_msg: 'We need some info to get started.',
+        label_nick: 'Nickname',
+        ph_nick: 'Ex: Grandma, Captain',
+        label_zip: 'Zipcode',
+        ph_zip: 'Ex: 90210',
+        label_birth: 'Birth Month',
+        label_unit: 'Temperature Unit',
+        unit_c: 'Celsius (℃)',
+        unit_f: 'Fahrenheit (℉)',
+        btn_start: 'Get Started',
+        usage_msg: 'Need help?',
+        btn_demo: '🎬 Watch Auto-Demo',
+        nav_home: 'Home',
+        nav_schedule: 'Schedule',
+        nav_shopping: 'Shopping',
+        nav_bucket: 'Bucket List',
+        hello: 'Hello',
+        weather_loading: 'Loading weather...',
+        title_todo: '✅ Daily To-Do',
+        title_schedule: '📅 Today\'s Schedule',
+        no_schedule_today: 'No events scheduled for today.',
+        btn_view_schedule: 'View/Add Schedule',
+        btn_reset: 'Reset App (Start Over)',
+        reset_confirm: '⚠️ All data will be lost.\nDo you want to reset the app?',
+        storage_warn: '⚠️ Warning: Data will not be saved.\nYou might be in Incognito mode.',
+
+        // Schedule
+        sch_title: 'Schedule 🗓️',
+        btn_add_sch: 'Add New Event',
+        sch_form_title_new: 'New Event',
+        sch_form_title_edit: 'Edit Event',
+        label_date: 'Date',
+        label_time: 'Time',
+        label_place: 'Place',
+        ph_place: 'Ex: City Hospital',
+        label_memo: 'Memo',
+        ph_memo: 'Ex: ID card, Water',
+        btn_cancel: 'Cancel',
+        btn_save: 'Save',
+        no_sch_list: 'No events registered.',
+        edit_touch: 'Touch to edit',
+        btn_cal_export: 'Add to Phone Calendar',
+
+        // Shopping
+        shop_title: 'Shopping List 🛒',
+        cat_market: 'Grocery',
+        cat_dept: 'Dept. Store',
+        cat_cust1: 'Favorite 1',
+        cat_cust2: 'Favorite 2',
+        label_item: 'Item to buy',
+        ph_item: 'Ex: Milk, Tofu',
+        label_price: 'Price / Memo',
+        ph_price: 'Ex: 2 bottles, $5',
+        btn_add: 'Add',
+        shop_empty: 'List is empty.',
+        cat_rename: 'Rename Shop:',
+
+        // Bucket
+        bucket_title: 'Bucket List ✨',
+        bucket_desc: 'Write down wishes and places to visit.',
+        ph_bucket: 'My Wish',
+
+        // Weather
+        w_clear: 'Clear', w_cloud: 'Cloudy', w_fog: 'Fog', w_drizzle: 'Drizzle', w_rain: 'Rain', w_snow: 'Snow', w_shower: 'Showers', w_thunder: 'Thunderstorm'
+      }
+    };
+
+    window.KeeMe = window.KeeMe || {};
+    window.KeeMe.I18n = {
+      lang: localStorage.getItem('keeme_lang') || 'ko',
+      setLang(l) {
+        this.lang = l;
+        localStorage.setItem('keeme_lang', l);
+        this.updateUI();
+        window.KeeMe.Router.handleRoute(); // Re-render current page
+      },
+      t(key) {
+        return translations[this.lang][key] || key;
+      },
+      updateUI() {
+        const btnKo = document.getElementById('btn-lang-ko');
+        const btnEn = document.getElementById('btn-lang-en');
+        if (btnKo && btnEn) {
+          btnKo.style.opacity = this.lang === 'ko' ? '1' : '0.4';
+          btnEn.style.opacity = this.lang === 'en' ? '1' : '0.4';
+          btnKo.style.fontWeight = this.lang === 'ko' ? 'bold' : 'normal';
+          btnEn.style.fontWeight = this.lang === 'en' ? 'bold' : 'normal';
+        }
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          el.textContent = this.t(el.dataset.i18n);
+        });
+        document.documentElement.lang = this.lang;
+      }
+    };
+    const t = (k) => window.KeeMe.I18n.t(k);
+
+    // Calendar Export Helper
+    function downloadICS(event) {
+      // Parse date/time
+      // event.date is YYYY-MM-DD
+      // event.time is AM/PM HH:MM
+      try {
+        const [ampm, clockTime] = event.time.split(' ');
+        let [hours, minutes] = clockTime.split(':').map(Number);
+        if (ampm === 'PM' && hours < 12) hours += 12;
+        if (ampm === 'AM' && hours === 12) hours = 0;
+
+        const start = new Date(event.date);
+        start.setHours(hours, minutes);
+        const end = new Date(start.getTime() + 60 * 60 * 1000); // 1 hour duration default
+
+        const format = (date) => date.toISOString().replace(/-|:|\.\d\d\d/g, "");
+
+        const icsMsg = `BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//KeeMe//Memory Keeper//EN
+BEGIN:VEVENT
+UID:${event.id}@keeme.app
+DTSTAMP:${format(new Date())}
+DTSTART:${format(start)}
+DTEND:${format(end)}
+SUMMARY:${event.place || 'KeeMe Schedule'}
+DESCRIPTION:${event.memo || ''}
+LOCATION:${event.place || ''}
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Reminder
+END:VALARM
+END:VEVENT
+END:VCALENDAR`;
+
+        const blob = new Blob([icsMsg], { type: 'text/calendar;charset=utf-8' });
+        const link = document.createElement('a');
+        link.href = window.URL.createObjectURL(blob);
+        link.setAttribute('download', 'keeme_event.ics');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } catch (e) {
+        console.error('ICS Error', e);
+        alert('날짜 형식이 바르지 않아 달력에 저장할 수 없습니다.');
+      }
+    }
+
+    /* --- js/store.js --- */
+    window.KeeMe.Pages = {};
+    (function () {
+      class Store {
+        constructor() {
+          this.keySettings = 'keeme_settings';
+          this.keyTodos = 'keeme_todos';
+          this.keySchedule = 'keeme_schedule';
+          this.keyShopping = 'keeme_shopping';
+          this.keyBucket = 'keeme_bucket';
+
+          if (!this.isStorageAvailable()) {
+            alert(t('storage_warn'));
+          }
+
+          this.state = {
+            user: this.load(this.keySettings),
+            todos: this.load(this.keyTodos) || this.getInitialTodos(),
+            schedule: this.load(this.keySchedule) || [],
+            shopping: this.load(this.keyShopping) || [],
+            bucket: this.load(this.keyBucket) || []
+          };
+          this.checkDailyReset();
+        }
+        isStorageAvailable() {
+          try {
+            const test = '__storage_test__';
+            localStorage.setItem(test, test);
+            localStorage.removeItem(test);
+            return true;
+          } catch (e) { return false; }
+        }
+        load(key) {
+          try {
+            const data = localStorage.getItem(key);
+            return data ? JSON.parse(data) : null;
+          } catch (e) {
+            console.error('Load error', e);
+            return null;
+          }
+        }
+        save(key, data) {
+          try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) { console.error('Save error', e); }
+        }
+        saveUser(user) {
+          this.state.user = user;
+          this.save(this.keySettings, user);
+        }
+        getUser() { return this.state.user; }
+        getInitialTodos() {
+          return {
+            date: new Date().toDateString(),
+            items: [
+              { id: 't1', text: 'Medicine / 약 먹기 💊', done: false, type: 'fixed' },
+              { id: 't2', text: 'Walking / 걷기 운동 🏃', done: false, type: 'fixed' },
+              { id: 't3', text: 'Water / 물 마시기 💧', done: false, type: 'fixed' },
+              { id: 'c1', text: '', placeholder: 'Custom / 직접 입력 1', done: false, type: 'custom' },
+              { id: 'c2', text: '', placeholder: 'Custom / 직접 입력 2', done: false, type: 'custom' },
+            ]
+          };
+        }
+        checkDailyReset() {
+          const today = new Date().toDateString();
+          const savedDate = this.state.todos ? this.state.todos.date : null;
+          if (savedDate !== today) {
+            const newTodos = this.getInitialTodos();
+            this.state.todos = newTodos;
+            this.save(this.keyTodos, newTodos);
+          }
+        }
+        toggleTodo(id) {
+          const item = this.state.todos.items.find(i => i.id === id);
+          if (item) {
+            item.done = !item.done;
+            this.save(this.keyTodos, this.state.todos);
+          }
+        }
+        updateTodoText(id, newText) {
+          const item = this.state.todos.items.find(i => i.id === id);
+          if (item) {
+            item.text = newText;
+            this.save(this.keyTodos, this.state.todos);
+          }
+        }
+        getTodos() { return this.state.todos.items; }
+        addSchedule(event) {
+          const existingIdx = this.state.schedule.findIndex(e => e.id === event.id);
+          if (existingIdx >= 0) { this.state.schedule[existingIdx] = event; } else { this.state.schedule.push(event); }
+          this.state.schedule.sort((a, b) => new Date(a.date + ' ' + a.time) - new Date(b.date + ' ' + b.time));
+          this.save(this.keySchedule, this.state.schedule);
+        }
+        getSchedule() { return this.state.schedule; }
+        getShoppingList() { return this.state.shopping; }
+        addShoppingItem(item) {
+          this.state.shopping.push(item);
+          this.save(this.keyShopping, this.state.shopping);
+        }
+        toggleShoppingItem(id) {
+          const item = this.state.shopping.find(i => i.id === id);
+          if (item) { item.done = !item.done; this.save(this.keyShopping, this.state.shopping); }
+        }
+        deleteShoppingItem(id) {
+          this.state.shopping = this.state.shopping.filter(i => i.id !== id);
+          this.save(this.keyShopping, this.state.shopping);
+        }
+        // Bucket
+        getBucketList() { return this.state.bucket; }
+        addBucketItem(text) {
+          this.state.bucket.push({ id: Date.now().toString(), text, done: false });
+          this.save(this.keyBucket, this.state.bucket);
+        }
+        toggleBucketItem(id) {
+          const item = this.state.bucket.find(i => i.id === id);
+          if (item) { item.done = !item.done; this.save(this.keyBucket, this.state.bucket); }
+        }
+        deleteBucketItem(id) {
+          this.state.bucket = this.state.bucket.filter(i => i.id !== id);
+          this.save(this.keyBucket, this.state.bucket);
+        }
+      }
+      window.KeeMe.Store = new Store();
+    })();
+
+    /* --- js/utils/weather.js --- */
+    (function () {
+      window.KeeMe.Weather = {
+        async getLatLonFromZip(zipcode) {
+          try {
+            const res = await fetch(`https://api.zippopotam.us/us/${zipcode}`);
+            if (res.ok) {
+              const data = await res.json();
+              return { lat: data.places[0].latitude, lon: data.places[0].longitude, name: data.places[0]['place name'] };
+            }
+          } catch (e) { }
+          try {
+            // Try generic search
+            const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${zipcode}&count=1&language=ko&format=json`);
+            const data = await res.json();
+            if (data.results && data.results.length > 0) {
+              return { lat: data.results[0].latitude, lon: data.results[0].longitude, name: data.results[0].name };
+            }
+          } catch (e) { console.error('Geocoding failed', e); }
+          return null;
+        },
+        async getWeather(lat, lon, unit) {
+          const tempUnit = unit === 'F' ? 'fahrenheit' : 'celsius';
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weathercode,temperature_2m_max,temperature_2m_min&hourly=temperature_2m,weathercode&current_weather=true&temperature_unit=${tempUnit}&timezone=auto`;
+          try {
+            const res = await fetch(url);
+            return await res.json();
+          } catch (e) { return null; }
+        },
+        getWeatherIcon(code) {
+          // Return keys instead of text, UI will translate
+          if (code === 0) return { icon: 'sun', textKey: 'w_clear' };
+          if (code >= 1 && code <= 3) return { icon: 'cloud', textKey: 'w_cloud' };
+          if (code >= 45 && code <= 48) return { icon: 'cloud-fog', textKey: 'w_fog' };
+          if (code >= 51 && code <= 55) return { icon: 'cloud-drizzle', textKey: 'w_drizzle' };
+          if (code >= 61 && code <= 65) return { icon: 'cloud-rain', textKey: 'w_rain' };
+          if (code >= 71 && code <= 77) return { icon: 'snowflake', textKey: 'w_snow' };
+          if (code >= 80 && code <= 82) return { icon: 'cloud-rain', textKey: 'w_shower' };
+          if (code >= 95 && code <= 99) return { icon: 'cloud-lightning', textKey: 'w_thunder' };
+          return { icon: 'sun', textKey: 'w_clear' };
+        }
+      };
+    })();
+
+    /* --- js/pages/onboarding.js --- */
+    window.KeeMe.Pages.Onboarding = {
+      render: () => `
+        <div class="onboarding-container fade-in">
+          <div class="text-center" style="margin-top: 40px; margin-bottom: 40px;">
+            <h1 style="color: var(--color-primary); font-size: 2rem;">${t('app_title')}</h1>
+            <p style="color: var(--color-text-light);">${t('app_subtitle')}</p>
+          </div>
+          <div class="card">
+            <h2 class="text-center">${t('welcome')}</h2>
+            <p class="text-center" style="margin-bottom: 20px;">${t('welcome_msg')}</p>
+            <form id="onboarding-form">
+              <div class="input-group">
+                <label class="label">${t('label_nick')}</label>
+                <input type="text" id="nickname" class="input" placeholder="${t('ph_nick')}" required>
+              </div>
+              <div class="input-group">
+                <label class="label">${t('label_zip')}</label>
+                <input type="number" id="zipcode" class="input" placeholder="${t('ph_zip')}" required>
+              </div>
+              <div class="input-group">
+                <label class="label">${t('label_birth')}</label>
+                <select id="birthMonth" class="input">
+                   ${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('')}
+                </select>
+              </div>
+              <div class="input-group">
+                <label class="label">${t('label_unit')}</label>
+                <div style="display: flex; gap: 10px;">
+                  <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid #ddd; border-radius: 8px;">
+                    <input type="radio" name="tempUnit" value="C" checked> ${t('unit_c')}
+                  </label>
+                  <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid #ddd; border-radius: 8px;">
+                    <input type="radio" name="tempUnit" value="F"> ${t('unit_f')}
+                  </label>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary mt-lg">${t('btn_start')}</button>
+              <div style="margin-top: 30px; text-align: center;">
+                <p style="color: #888; margin-bottom: 10px;">${t('usage_msg')}</p>
+              </div>
+            </form>
+          </div>
+        </div>
+      `,
+      init: () => {
+        const form = document.getElementById('onboarding-form');
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const nickname = document.getElementById('nickname').value;
+          const zipcode = document.getElementById('zipcode').value;
+          const birthMonth = document.getElementById('birthMonth').value;
+          const tempUnit = document.querySelector('input[name="tempUnit"]:checked').value;
+          if (nickname && zipcode) {
+            window.KeeMe.Store.saveUser({ nickname, zipcode, birthMonth, tempUnit, joinedDate: new Date().toISOString() });
+            window.location.hash = 'home';
+          }
+        });
+        /* --- Page Init Helpers --- */
+        if (window.renderIcons) window.renderIcons();
+      }
+    };
+
+    /* --- js/pages/home.js --- */
+    window.KeeMe.Pages.Home = {
+      render: () => {
+        const user = window.KeeMe.Store.getUser();
+        const todos = window.KeeMe.Store.getTodos();
+        return `
+          <div class="home-container fade-in">
+            <header style="margin-bottom: 20px;">
+              <h1 style="margin-bottom: 5px;">${t('hello')}, ${user.nickname}! 😊</h1>
+              <p style="color: var(--color-text-light); font-size: 1rem;" id="current-date"></p>
+            </header>
+            <div id="weather-widget" class="card weather-widget">
+              <div class="text-center">${t('weather_loading')}</div>
+            </div>
+            <div class="section" style="margin-bottom: 30px;">
+              <h2>${t('title_todo')}</h2>
+              <div id="todo-list">
+                ${todos.map(todo => `
+                  <div class="card todo-item" data-id="${todo.id}" data-type="${todo.type}" style="display: flex; align-items: center; padding: 15px;">
+                    <div class="todo-check" style="margin-right: 15px; cursor: pointer;">
+                      ${((todo.type === 'custom' && !todo.text) ? '<i data-lucide="edit-3" color="#aaa"></i>' : (todo.done
+            ? `<i data-lucide="check-circle" color="var(--color-primary)" fill="#e8f5e9"></i>`
+            : `<i data-lucide="circle" color="#ccc"></i>`))}
+                    </div>
+                    <div style="flex: 1;">
+                      ${todo.type === 'fixed'
+            ? `<span style="font-size: 1.1rem; text-decoration: ${todo.done ? 'line-through' : 'none'}; color: ${todo.done ? '#aaa' : 'inherit'}; cursor: pointer;">${todo.text}</span>`
+            : `<input type="text" class="input-custom-todo" data-id="${todo.id}" value="${todo.text}" placeholder="${todo.placeholder}" 
+                            style="width: 100%; border: none; font-size: 1.1rem; background: transparent; text-decoration: ${todo.done ? 'line-through' : 'none'}; color: ${todo.done ? '#aaa' : '#333'};" 
+                            ${todo.done ? 'disabled' : ''}>`
+          }
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div class="section">
+              <h2>${t('title_schedule')}</h2>
+              <div id="schedule-preview">
+                <p class="text-center" style="color: #888; padding: 20px;">${t('no_schedule_today')}</p>
+              </div>
+              <button class="btn btn-secondary mt-lg" onclick="window.location.hash='schedule'">
+                ${t('btn_view_schedule')}
+              </button>
+              <div style="margin-top: 40px; text-align: center; border-top: 1px solid #eee; padding-top: 20px;">
+                 <button id="btn-reset-app" style="background: none; border: none; color: #999; text-decoration: underline; cursor: pointer;">
+                   ${t('btn_reset')}
+                 </button>
+                 <p style="color: #ccc; font-size: 0.8rem; margin-top: 10px;">ver 3.2 (i18n)</p>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+      init: async () => {
+        const user = window.KeeMe.Store.getUser();
+        setTimeout(() => {
+          const btnReset = document.getElementById('btn-reset-app');
+          if (btnReset) {
+            btnReset.addEventListener('click', () => {
+              if (confirm(t('reset_confirm'))) {
+                localStorage.clear();
+                window.location.reload();
+              }
+            });
+          }
+        }, 500);
+        const today = new Date();
+        const locale = window.KeeMe.I18n.lang === 'ko' ? 'ko-KR' : 'en-US';
+        document.getElementById('current-date').textContent = today.toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+        const weatherWidget = document.getElementById('weather-widget');
+        if (user.zipcode) {
+          if (!window.weatherCache || (Date.now() - window.weatherCache.time > 1000 * 60 * 60)) {
+            const location = await window.KeeMe.Weather.getLatLonFromZip(user.zipcode);
+            if (location) {
+              const weather = await window.KeeMe.Weather.getWeather(location.lat, location.lon, user.tempUnit);
+              if (weather) window.weatherCache = { time: Date.now(), data: weather, location: location };
+            }
+          }
+          if (window.weatherCache) {
+            const w = window.weatherCache.data;
+            const current = w.current_weather;
+            const iconInfo = window.KeeMe.Weather.getWeatherIcon(current.weathercode);
+            weatherWidget.innerHTML = `
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center;">
+                  <i data-lucide="${iconInfo.icon}" size="48" style="margin-right: 15px;"></i>
+                  <div>
+                    <div style="font-size: 2rem; font-weight: bold;">${current.temperature}°</div>
+                    <div>${t(iconInfo.textKey)}</div>
+                  </div>
+                </div>
+                <div style="text-align: right; font-size: 0.9rem;">
+                  <div>${window.weatherCache.location.name}</div>
+                </div>
+              </div>
+            `;
+            if (window.renderIcons) window.renderIcons();
+          } else {
+            weatherWidget.textContent = 'Weather Unavailable';
+          }
+        }
+        document.querySelectorAll('.todo-item').forEach(item => {
+          const type = item.dataset.type;
+          if (type === 'fixed') {
+            item.addEventListener('click', () => toggleTodo(item.dataset.id));
+          } else {
+            const input = item.querySelector('input');
+            const checkBtn = item.querySelector('.todo-check');
+            input.addEventListener('input', (e) => {
+              window.KeeMe.Store.updateTodoText(item.dataset.id, e.target.value);
+            });
+            input.addEventListener('blur', () => {
+              if (input.value.trim()) window.KeeMe.Router.handleRoute();
+            });
+            checkBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (input.value.trim()) { toggleTodo(item.dataset.id); } else { input.focus(); }
+            });
+            input.addEventListener('click', (e) => e.stopPropagation());
+          }
+        });
+        function toggleTodo(id) { window.KeeMe.Store.toggleTodo(id); window.KeeMe.Router.handleRoute(); }
+        const schedule = window.KeeMe.Store.getSchedule();
+        const todayStr = new Date().toISOString().split('T')[0];
+        const todayEvents = schedule.filter(s => s.date === todayStr);
+        if (todayEvents.length > 0) {
+          document.getElementById('schedule-preview').innerHTML = todayEvents.map(evt => `
+            <div class="card" style="border-left: 5px solid var(--color-primary); padding: 15px;">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                 <div>
+                    <div style="font-weight: bold; font-size: 1.2rem;">${evt.time}</div>
+                    <div style="font-size: 1rem; margin-top: 5px;">${evt.place || ''}</div>
+                 </div>
+                 <div style="font-size: 1rem; color: #555; background: #eee; padding: 5px 10px; border-radius: 8px;">
+                    ${evt.memo}
+                 </div>
+              </div>
+            </div>
+          `).join('');
+        }
+        if (window.renderIcons) window.renderIcons();
+      }
+    };
+
+    /* --- js/pages/schedule.js --- */
+    window.KeeMe.Pages.Schedule = {
+      render: () => `
+        <div class="schedule-container fade-in">
+          <h2 style="margin-bottom: 20px;">${t('sch_title')}</h2>
+          <button id="btn-add-schedule" class="btn btn-secondary" style="margin-bottom: 20px;">
+            <i data-lucide="plus" style="margin-right: 5px;"></i> ${t('btn_add_sch')}
+          </button>
+          <div id="add-schedule-form" class="card hidden" style="background: #fdfdfd; border: 2px solid var(--color-primary);">
+            <h3 class="text-center" id="form-title">${t('sch_form_title_new')}</h3>
+            <input type="hidden" id="sch-id">
+            <div class="input-group">
+              <label class="label">${t('label_date')}</label>
+              <input type="date" id="sch-date" class="input" required>
+            </div>
+            <div class="input-group">
+              <label class="label">${t('label_time')}</label>
+              <div style="display: flex; gap: 10px;">
+                <select id="sch-ampm" class="input" style="flex: 1;"><option value="AM">AM</option><option value="PM">PM</option></select>
+                <select id="sch-hour" class="input" style="flex: 1;">${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('')}</select>
+                <select id="sch-minute" class="input" style="flex: 1;"><option value="00">00</option><option value="10">10</option><option value="20">20</option><option value="30">30</option><option value="40">40</option><option value="50">50</option></select>
+              </div>
+            </div>
+            <div class="input-group">
+              <label class="label">${t('label_place')}</label>
+              <input type="text" id="sch-place" class="input" placeholder="${t('ph_place')}">
+            </div>
+            <div class="input-group">
+              <label class="label">${t('label_memo')}</label>
+              <input type="text" id="sch-memo" class="input" placeholder="${t('ph_memo')}">
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button id="btn-cancel-add" class="btn btn-secondary" style="flex: 1;">${t('btn_cancel')}</button>
+              <button id="btn-save-schedule" class="btn btn-primary" style="flex: 1;">${t('btn_save')}</button>
+            </div>
+          </div>
+          <div id="schedule-list"></div>
+        </div>
+      `,
+      init: () => {
+        const listContainer = document.getElementById('schedule-list');
+        const form = document.getElementById('add-schedule-form');
+        const btnAdd = document.getElementById('btn-add-schedule');
+        const btnCancel = document.getElementById('btn-cancel-add');
+        const btnSave = document.getElementById('btn-save-schedule');
+        const inpId = document.getElementById('sch-id');
+        const inpDate = document.getElementById('sch-date');
+        const inpAmPm = document.getElementById('sch-ampm');
+        const inpHour = document.getElementById('sch-hour');
+        const inpMinute = document.getElementById('sch-minute');
+        const inpPlace = document.getElementById('sch-place');
+        const inpMemo = document.getElementById('sch-memo');
+        btnAdd.addEventListener('click', () => openForm());
+        btnCancel.addEventListener('click', () => closeForm());
+        btnSave.addEventListener('click', () => {
+          const date = inpDate.value;
+          if (!date) return alert('Date Required');
+          const event = {
+            id: inpId.value || Date.now().toString(),
+            date,
+            time: `${inpAmPm.value} ${inpHour.value}:${inpMinute.value}`,
+            place: inpPlace.value,
+            memo: inpMemo.value
+          };
+          window.KeeMe.Store.addSchedule(event);
+          closeForm();
+          renderList();
+        });
+        function openForm(editItem = null) {
+          form.classList.remove('hidden');
+          btnAdd.classList.add('hidden');
+          document.getElementById('form-title').textContent = editItem ? t('sch_form_title_edit') : t('sch_form_title_new');
+          if (editItem) {
+            inpId.value = editItem.id;
+            inpDate.value = editItem.date;
+            inpPlace.value = editItem.place;
+            inpMemo.value = editItem.memo;
+            const [ap, timeStr] = editItem.time.split(' ');
+            const [h, m] = timeStr.split(':');
+            inpAmPm.value = ap;
+            inpHour.value = parseInt(h).toString();
+            inpMinute.value = m;
+          } else {
+            inpId.value = '';
+            inpDate.valueAsDate = new Date();
+            inpPlace.value = '';
+            inpMemo.value = '';
+          }
+        }
+        function closeForm() {
+          form.classList.add('hidden');
+          btnAdd.classList.remove('hidden');
+        }
+        function renderList() {
+          const schedule = window.KeeMe.Store.getSchedule();
+          if (schedule.length === 0) {
+            listContainer.innerHTML = `<p class="text-center" style="margin-top: 50px; color: #999;">${t('no_sch_list')}</p>`;
+            return;
+          }
+          listContainer.innerHTML = schedule.map(item => `
+            <div class="card schedule-item" style="border: 1px solid #eee; padding: 15px;">
+              <div style="display: flex; justify-content: space-between;">
+                <div style="cursor: pointer;" onclick="openFormById('${item.id}')">
+                    <div style="font-weight: bold; color: var(--color-primary); font-size: 1.2rem;">
+                        ${item.date} <span style="font-size: 1rem; color: #333;">${item.time}</span>
+                    </div>
+                </div>
+                <div style="text-align: right;">
+                    <button class="btn-cal-export" data-id="${item.id}" style="background: var(--color-bg); border: 1px solid #ccc; border-radius: 20px; padding: 5px 12px; font-size: 0.9rem; color: #555; display: inline-flex; align-items: center;">
+                        <i data-lucide="bell" style="width: 14px; height: 14px; margin-right: 4px;"></i> ${t('btn_cal_export')}
+                    </button>
+                </div>
+              </div>
+              <div style="margin-top: 10px; font-weight: bold; font-size: 1.1rem; cursor: pointer;" onclick="openFormById('${item.id}')">
+                 ${item.place ? `📍 ${item.place}` : ''}
+              </div>
+              <div style="margin-top: 5px; font-size: 1rem; color: #555; cursor: pointer;" onclick="openFormById('${item.id}')">
+                 📝 ${item.memo}
+              </div>
+            </div>
+          `).join('');
+
+          // Helper to open form avoiding scope issues if possible, or just attach listeners
+          window.openFormById = (id) => {
+            const item = schedule.find(s => s.id === id);
+            if (item) openForm(item);
+          };
+
+          document.querySelectorAll('.btn-cal-export').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const item = schedule.find(s => s.id === btn.dataset.id);
+              if (item) downloadICS(item);
+            });
+          });
+          if (window.renderIcons) window.renderIcons();
+        }
+        renderList();
+        if (window.renderIcons) window.renderIcons();
+      }
+    };
+
+    /* --- js/pages/shopping.js --- */
+    window.KeeMe.Pages.Shopping = {
+      render: () => `
+        <div class="shopping-container fade-in">
+          <h2 style="margin-bottom: 20px;">${t('shop_title')}</h2>
+          <div class="scroll-tabs" style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 20px;">
+            <button class="btn-tab" data-cat="market" id="tab-market">${t('cat_market')}</button>
+            <button class="btn-tab" data-cat="dept" id="tab-dept">${t('cat_dept')}</button>
+            <button class="btn-tab" data-cat="custom1" id="tab-custom1">Favorite 1</button>
+            <button class="btn-tab" data-cat="custom2" id="tab-custom2">Favorite 2</button>
+          </div>
+          <div id="cat-name-editor" style="margin-bottom: 15px;">
+             <label style="font-size: 0.9rem; color: #666;">${t('cat_rename')}</label>
+             <div style="display: flex; gap: 5px;">
+               <input type="text" id="cat-name-input" class="input" style="padding: 5px;">
+               <button id="btn-save-cat-name" class="btn btn-secondary" style="padding: 5px 10px;">${t('btn_save')}</button>
+             </div>
+          </div>
+          <div class="input-group" style="background: #fff; padding: 15px; border-radius: 12px; border: 2px solid #ddd;">
+            <div style="margin-bottom: 10px;">
+                <label style="font-size: 0.9rem; color: #666; margin-bottom: 5px; display: block;">${t('label_item')}</label>
+                <input type="text" id="shop-input" class="input" placeholder="${t('ph_item')}" style="width: 100%; font-size: 1.3rem; padding: 15px;">
+            </div>
+            <div style="display: flex; gap: 10px;">
+               <div style="flex: 1;">
+                  <label style="font-size: 0.9rem; color: #666; margin-bottom: 5px; display: block;">${t('label_price')}</label>
+                  <input type="text" id="shop-price" class="input" placeholder="${t('ph_price')}" style="width: 100%; font-size: 1.1rem; padding: 12px;">
+               </div>
+               <button id="btn-add-shop" class="btn btn-primary" style="width: auto; padding: 0 25px;">
+                 <i data-lucide="plus"></i> ${t('btn_add')}
+               </button>
+            </div>
+          </div>
+          <div id="shopping-list" style="padding-bottom: 50px; margin-top: 20px;"></div>
+        </div>
+      `,
+      init: () => {
+        let currentCat = localStorage.getItem('keeme_last_shop_cat') || 'market';
+        const listContainer = document.getElementById('shopping-list');
+        const inputName = document.getElementById('shop-input');
+        const inputPrice = document.getElementById('shop-price');
+        const btnAdd = document.getElementById('btn-add-shop');
+
+        // Load custom names for ALL categories
+        const defaultNames = {
+          'market': t('cat_market'),
+          'dept': t('cat_dept'),
+          'custom1': t('cat_cust1'),
+          'custom2': t('cat_cust2')
+        };
+        const catNames = JSON.parse(localStorage.getItem('keeme_cat_names_v2')) || defaultNames;
+
+        const updateTabLabels = () => {
+          document.getElementById('tab-market').textContent = catNames.market;
+          document.getElementById('tab-dept').textContent = catNames.dept;
+          document.getElementById('tab-custom1').textContent = catNames.custom1;
+          document.getElementById('tab-custom2').textContent = catNames.custom2;
+        };
+        updateTabLabels();
+
+        const updateEditor = () => {
+          document.getElementById('cat-name-input').value = catNames[currentCat] || '';
+        };
+
+        const renderTabs = () => {
+          document.querySelectorAll('.btn-tab').forEach(b => {
+            b.classList.remove('active');
+            b.style.backgroundColor = 'transparent';
+            b.style.color = '#666';
+            b.style.border = '1px solid #ccc';
+            b.style.borderRadius = '20px';
+            b.style.padding = '8px 16px';
+            if (b.dataset.cat === currentCat) {
+              b.classList.add('active');
+              b.style.backgroundColor = 'var(--color-primary)';
+              b.style.color = 'white';
+              b.style.border = 'none';
+            }
+          });
+        };
+
+        document.querySelectorAll('.btn-tab').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentCat = btn.dataset.cat;
+            localStorage.setItem('keeme_last_shop_cat', currentCat);
+            renderTabs();
+            updateEditor();
+            renderList();
+          });
+        });
+
+        // Initialize state
+        renderTabs();
+        updateEditor();
+
+        document.getElementById('btn-save-cat-name').addEventListener('click', () => {
+          const newName = document.getElementById('cat-name-input').value;
+          if (newName) {
+            catNames[currentCat] = newName;
+            localStorage.setItem('keeme_cat_names_v2', JSON.stringify(catNames));
+            updateTabLabels();
+            alert('이름이 변경되었습니다. / Name updated.');
+          }
+        });
+
+        btnAdd.addEventListener('click', addItem);
+        inputName.addEventListener('keypress', (e) => { if (e.key === 'Enter') addItem(); });
+
+        function addItem() {
+          const text = inputName.value; if (!text) return;
+          if (window.KeeMe.Store.addShoppingItem) {
+            window.KeeMe.Store.addShoppingItem({ id: Date.now().toString(), category: currentCat, text, price: inputPrice.value, done: false, createdAt: Date.now() });
+            inputName.value = ''; inputPrice.value = ''; inputName.focus(); renderList();
+          }
+        }
+        function renderList() {
+          const allItems = window.KeeMe.Store.getShoppingList();
+          const catItems = allItems.filter(i => i.category === currentCat);
+          catItems.sort((a, b) => { if (a.done === b.done) return b.createdAt - a.createdAt; return a.done ? 1 : -1; });
+
+          if (catItems.length === 0) { listContainer.innerHTML = `<p class="text-center" style="margin-top: 30px; color: #999;">${t('shop_empty')}</p>`; return; }
+
+          listContainer.innerHTML = catItems.map(item => `
+            <div class="card shopping-item ${item.done ? 'done' : ''}" data-id="${item.id}" style="display: flex; align-items: center; padding: 15px; opacity: ${item.done ? 0.6 : 1}; background: ${item.done ? '#f9f9f9' : 'white'};">
+              <div class="shop-check" style="margin-right: 15px;">${item.done ? `<i data-lucide="check-square" color="var(--color-primary)"></i>` : `<i data-lucide="square" color="#666"></i>`}</div>
+              <div style="flex: 1;"><div style="font-size: 1.2rem; font-weight: 500; text-decoration: ${item.done ? 'line-through' : 'none'};">${item.text}</div>${item.price ? `<div style="font-size: 0.9rem; color: #888;">${item.price}</div>` : ''}</div>
+              <button class="btn-icon btn-delete" data-id="${item.id}" style="padding: 10px;"><i data-lucide="trash-2" color="${item.done ? '#aaa' : '#e74c3c'}"></i></button>
+            </div>
+          `).join('');
+
+          document.querySelectorAll('.shopping-item').forEach(el => {
+            el.addEventListener('click', (e) => {
+              if (e.target.closest('.btn-delete')) return;
+              window.KeeMe.Store.toggleShoppingItem(el.dataset.id); renderList();
+            });
+          });
+          document.querySelectorAll('.btn-delete').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (confirm('Delete?')) { window.KeeMe.Store.deleteShoppingItem(btn.dataset.id); renderList(); }
+            });
+          });
+          if (window.renderIcons) window.renderIcons();
+        }
+        renderList();
+        if (window.renderIcons) window.renderIcons();
+      }
+    };
+
+    /* --- js/pages/bucketlist.js --- */
+    window.KeeMe.Pages.BucketList = {
+      render: () => {
+        const bucketList = window.KeeMe.Store.getBucketList();
+        return `
+          <div class="bucket-container fade-in">
+            <h2 class="text-center" style="margin-bottom: 20px;">${t('bucket_title')}</h2>
+            <p class="text-center" style="margin-bottom: 20px;">${t('bucket_desc')}</p>
+            <div class="input-group">
+              <input type="text" id="bucket-input" class="input" placeholder="${t('ph_bucket')}">
+              <button id="btn-add-bucket" class="btn btn-primary mt-lg">${t('btn_add')}</button>
+            </div>
+            <div id="bucket-list" style="margin-top: 20px;"></div>
+          </div>
+        `;
+      },
+      init: () => {
+        const list = document.getElementById('bucket-list');
+        const input = document.getElementById('bucket-input');
+        const btn = document.getElementById('btn-add-bucket');
+        btn.addEventListener('click', () => {
+          const val = input.value;
+          if (val) {
+            window.KeeMe.Store.addBucketItem(val);
+            input.value = '';
+            render();
+          }
+        });
+        function render() {
+          const items = window.KeeMe.Store.getBucketList();
+          if (items.length === 0) {
+            list.innerHTML = `<p class="text-center" style="color:#aaa; margin-top:20px;">No wishes yet.</p>`;
+            return;
+          }
+          list.innerHTML = items.map(i => `
+            <div class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 15px; background: ${i.done ? '#fff4e6' : 'white'}; border: ${i.done ? '2px solid gold' : 'none'};">
+                <div style="flex:1; display: flex; align-items: center; gap: 10px;">
+                    <button class="btn-heart" data-id="${i.id}" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">
+                        ${i.done ? '❤️' : '🤍'}
+                    </button>
+                    <span style="font-size: 1.2rem; ${i.done ? 'font-weight:bold; color: var(--color-primary);' : ''}">${i.text}</span>
+                </div>
+                <button class="btn-trash" data-id="${i.id}" style="background:none; border:none; color:#aaa; cursor:pointer;">
+                    <i data-lucide="trash-2"></i>
+                </button>
+            </div>
+          `).join('');
+
+          document.querySelectorAll('.btn-heart').forEach(b => {
+            b.addEventListener('click', () => {
+              window.KeeMe.Store.toggleBucketItem(b.dataset.id);
+              render();
+            });
+          });
+          document.querySelectorAll('.btn-trash').forEach(b => {
+            b.addEventListener('click', () => {
+              if (confirm('Delete this wish?')) {
+                window.KeeMe.Store.deleteBucketItem(b.dataset.id);
+                render();
+              }
+            });
+          });
+          if (window.renderIcons) window.renderIcons();
+        }
+        render();
+      }
+    };
+
+    /* --- js/app.js --- */
+    window.renderIcons = function () { if (window.lucide) { window.lucide.createIcons(); } };
+
+    /* --- js/router.js --- */
+    (function () {
+      const routes = {
+        'home': window.KeeMe.Pages.Home,
+        'onboarding': window.KeeMe.Pages.Onboarding,
+        'schedule': window.KeeMe.Pages.Schedule,
+        'shopping': window.KeeMe.Pages.Shopping,
+        'bucketlist': window.KeeMe.Pages.BucketList
+      };
+      class Router {
+        constructor() {
+          window.addEventListener('hashchange', () => this.handleRoute());
+          window.addEventListener('load', () => this.handleRoute());
+          document.getElementById('btn-lang-ko').addEventListener('click', () => window.KeeMe.I18n.setLang('ko'));
+          document.getElementById('btn-lang-en').addEventListener('click', () => window.KeeMe.I18n.setLang('en'));
+          window.KeeMe.I18n.updateUI();
+          setTimeout(() => this.handleRoute(), 100);
+        }
+        handleRoute() {
+          let hash = window.location.hash.slice(1) || 'home';
+          const user = window.KeeMe.Store.getUser();
+          if (!user && hash !== 'onboarding') {
+            window.location.hash = 'onboarding';
+            return;
+          }
+          const page = routes[hash] || routes['home'];
+          if (!page) return;
+          const appContainer = document.getElementById('main-content');
+          appContainer.innerHTML = page.render();
+          if (page.init) page.init();
+          this.updateNav(hash);
+          window.KeeMe.I18n.updateUI(); // Re-apply translation to new content
+        }
+        updateNav(hash) {
+          const nav = document.getElementById('bottom-nav');
+          if (hash === 'onboarding') {
+            nav.classList.add('hidden');
+          } else {
+            nav.classList.remove('hidden');
+            document.querySelectorAll('.nav-item').forEach(el => {
+              el.classList.remove('active');
+              if (el.dataset.page === hash) el.classList.add('active');
+            });
+          }
+        }
+      }
+      window.KeeMe.Router = new Router();
+    })();
+  </script>
+</body>
+
+</html>
